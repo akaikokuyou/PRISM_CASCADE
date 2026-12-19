@@ -303,7 +303,7 @@
   .mission-mini-item.done .mission-mini-title { color: var(--accent-cyan); }
   .mission-mini-sub { font-size: 9px; opacity: 0.85; }
 
-  /* タッチコントロール (上段: 左右隣り合わせ / 下段: 落下ボタン) */
+  /* タッチコントロール (上段: 左右隣り合わせ / 下段: 横長の落下ボタン) */
   .controls-bar {
     flex-shrink: 0;
     display: flex;
@@ -364,12 +364,17 @@
   }
   .ctrl-btn.left-btn  { grid-column: 1; grid-row: 1; }
   .ctrl-btn.right-btn { grid-column: 2; grid-row: 1; }
-  .ctrl-btn.down-btn  { grid-column: 1; grid-row: 2; font-size: 16px; }
-  .ctrl-btn.hard-btn  {
-    grid-column: 2;
+  .ctrl-btn.down-btn {
+    grid-column: 1 / 3;
     grid-row: 2;
-    font-size: 15px;
-    border-color: rgba(251, 191, 36, 0.4);
+    flex-direction: row;
+    gap: 6px;
+    font-size: 17px;
+  }
+  .ctrl-btn.down-btn small {
+    margin-top: 0;
+    font-size: 10px;
+    letter-spacing: 0.06em;
   }
 
   @media (max-width: 370px) {
@@ -1003,13 +1008,12 @@
     </aside>
   </main>
 
-  <!-- タッチ操作パッド (上段: 左右隣り合わせ / 下段: 落下) -->
+  <!-- タッチ操作パッド (上段: 左右隣り合わせ / 下段: 横長の落下ボタン) -->
   <footer class="controls-bar">
     <div class="dpad-cluster">
       <button class="ctrl-btn left-btn" id="touch-left" aria-label="左移動">◀</button>
       <button class="ctrl-btn right-btn" id="touch-right" aria-label="右移動">▶</button>
       <button class="ctrl-btn down-btn" id="touch-down" aria-label="下移動">▼<small>DOWN</small></button>
-      <button class="ctrl-btn hard-btn" id="touch-hard" aria-label="ハードドロップ">⏬<small>DROP</small></button>
     </div>
     <div class="rot-cluster">
       <button class="ctrl-btn rot-btn" id="touch-rot-l" aria-label="左回転">↺<small>Z</small></button>
@@ -2551,7 +2555,6 @@
       ctx.closePath();
     };
 
-    // ゴースト：中身は薄く白っぽい半透明で配置済みと区別し、囲い線は宝石と同じ色の太い点線にする
     if (ghost) {
       traceOctagon(outerR);
       const ghostGrad = ctx.createLinearGradient(-outerR, -outerR, outerR, outerR);
@@ -3472,7 +3475,6 @@
   bindHoldButton("touch-left", () => movePiece(-1), "left");
   bindHoldButton("touch-right", () => movePiece(1), "right");
   bindHoldButton("touch-down", () => softDropStep(), "down");
-  bindHoldButton("touch-hard", () => hardDrop(), null);
   bindHoldButton("touch-rot-l", () => rotatePiece(-1), null);
   bindHoldButton("touch-rot-r", () => rotatePiece(1), null);
 
