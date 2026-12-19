@@ -303,22 +303,22 @@
   .mission-mini-item.done .mission-mini-title { color: var(--accent-cyan); }
   .mission-mini-sub { font-size: 9px; opacity: 0.85; }
 
-  /* タッチコントロール */
+  /* タッチコントロール (上段: 左右隣り合わせ / 下段: 落下ボタン) */
   .controls-bar {
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     padding: 6px 2px 2px;
     height: 118px;
   }
 
   .dpad-cluster {
     display: grid;
-    grid-template-columns: repeat(3, 52px);
-    grid-template-rows: repeat(2, 48px);
-    gap: 6px;
+    grid-template-columns: repeat(2, 78px);
+    grid-template-rows: repeat(2, 50px);
+    gap: 7px;
   }
 
   .rot-cluster {
@@ -358,28 +358,28 @@
   }
 
   .ctrl-btn.rot-btn {
-    width: 62px;
-    height: 78px;
-    font-size: 24px;
+    width: 66px;
+    height: 86px;
+    font-size: 25px;
   }
-  .ctrl-btn.hard-btn {
+  .ctrl-btn.left-btn  { grid-column: 1; grid-row: 1; }
+  .ctrl-btn.right-btn { grid-column: 2; grid-row: 1; }
+  .ctrl-btn.down-btn  { grid-column: 1; grid-row: 2; font-size: 16px; }
+  .ctrl-btn.hard-btn  {
     grid-column: 2;
-    grid-row: 1;
-    font-size: 16px;
-    border-color: rgba(251, 191, 36, 0.35);
+    grid-row: 2;
+    font-size: 15px;
+    border-color: rgba(251, 191, 36, 0.4);
   }
-  .ctrl-btn.left-btn { grid-column: 1; grid-row: 2; }
-  .ctrl-btn.down-btn { grid-column: 2; grid-row: 2; }
-  .ctrl-btn.right-btn { grid-column: 3; grid-row: 2; }
 
   @media (max-width: 370px) {
     .controls-bar { height: 108px; }
     .dpad-cluster {
-      grid-template-columns: repeat(3, 46px);
-      grid-template-rows: repeat(2, 44px);
-      gap: 5px;
+      grid-template-columns: repeat(2, 68px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
     }
-    .ctrl-btn.rot-btn { width: 54px; height: 70px; font-size: 21px; }
+    .ctrl-btn.rot-btn { width: 58px; height: 76px; font-size: 22px; }
   }
 
   /* モーダル共通 */
@@ -937,15 +937,14 @@
   }
 
   .ai-notice {
-    margin-top: 2px;
-    padding: 7px 10px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--text-sub);
-    line-height: 1.45;
+    opacity: 0.85;
     text-align: center;
+    line-height: 1.45;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 8px;
+    margin-top: 2px;
   }
 
   .new-record-badge {
@@ -1004,13 +1003,13 @@
     </aside>
   </main>
 
-  <!-- タッチ操作パッド -->
+  <!-- タッチ操作パッド (上段: 左右隣り合わせ / 下段: 落下) -->
   <footer class="controls-bar">
     <div class="dpad-cluster">
-      <button class="ctrl-btn hard-btn" id="touch-hard" aria-label="ハードドロップ">⏬<small>DROP</small></button>
       <button class="ctrl-btn left-btn" id="touch-left" aria-label="左移動">◀</button>
-      <button class="ctrl-btn down-btn" id="touch-down" aria-label="下移動">▼</button>
       <button class="ctrl-btn right-btn" id="touch-right" aria-label="右移動">▶</button>
+      <button class="ctrl-btn down-btn" id="touch-down" aria-label="下移動">▼<small>DOWN</small></button>
+      <button class="ctrl-btn hard-btn" id="touch-hard" aria-label="ハードドロップ">⏬<small>DROP</small></button>
     </div>
     <div class="rot-cluster">
       <button class="ctrl-btn rot-btn" id="touch-rot-l" aria-label="左回転">↺<small>Z</small></button>
@@ -1084,9 +1083,9 @@
       PC操作: ←→↓移動 / Z・X(A・D)回転 / Space落下 / Pポーズ
     </div>
 
-    <p class="ai-notice">
+    <div class="ai-notice">
       ※ 実績図鑑（姫・女王・女魔王）のイラストにはAI生成画像を使用しています。無断転載・再配布はご遠慮ください。
-    </p>
+    </div>
   </div>
 </div>
 
@@ -2567,7 +2566,6 @@
       ctx.fillStyle = "#ffffff";
       ctx.fill();
 
-      // 宝石と同じ色(gem.core)の太い点線で囲う
       ctx.globalAlpha = 0.88;
       ctx.lineWidth = Math.max(2.6, r * 0.16);
       ctx.lineCap = "round";
