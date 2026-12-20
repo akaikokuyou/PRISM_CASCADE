@@ -1288,7 +1288,7 @@
   const GAME_CONFIG = {
     COLS: 6,
     VISIBLE_ROWS: 12,
-    HIDDEN_ROWS: 2,
+    HIDDEN_ROWS: 1,
     DAS_MS: 150,
     ARR_MS: 45,
     SOFT_DROP_ARR_MS: 42,
@@ -2147,14 +2147,12 @@
     const next = state.queue.shift();
     state.queue.push(generatePair());
 
-    let spawnY = GAME_CONFIG.HIDDEN_ROWS + 1;
-    let spawnRot = 0;
+    // 画面外1段目(y=0)に軸を生成(サブはy=-1)し、画面＋1段のみ保持する
+    const spawnY = GAME_CONFIG.HIDDEN_ROWS - 1;
+    const spawnRot = 0;
     if (!canPlacePiece(SPAWN_X, spawnY, spawnRot)) {
-      spawnY = GAME_CONFIG.HIDDEN_ROWS;
-      if (!canPlacePiece(SPAWN_X, spawnY, spawnRot)) {
-        triggerGameOver();
-        return;
-      }
+      triggerGameOver();
+      return;
     }
 
     const initAngle = ROT_ANGLES[spawnRot];
@@ -2292,6 +2290,7 @@
     const cells = getPieceCells(state.piece);
     state.piece = null;
     for (const c of cells) {
+      // 画面外1段(y=0)〜画面下端のみ保持し、それより上(y<0)は消滅する
       if (c.y >= 0 && c.y < TOTAL_ROWS && c.x >= 0 && c.x < GAME_CONFIG.COLS) state.grid[c.y][c.x] = c.color;
     }
     startGravityPhase();
@@ -2853,6 +2852,39 @@
       }
       if (mainCy >= -cellSize * 0.6) {
         drawGem(boardCtx, mainCx, mainCy, cellSize * 0.495, p.cMain, { isActive: true, isPivot: true });
+      }
+
+      // 画面外に宝石がある間、上端にインジケーターを表示して位置と色を視認しやすくする
+      const offscreenCells = [];
+      if (subCy < 0) offscreenCells.push({ cx: subCx, cy: subCy, color: p.cSub, isPivot: false });
+      if (mainCy < 0) offscreenCells.push({ cx: mainCx, cy: mainCy, color: p.cMain, isPivot: true });
+      if (offscreenCells.length > 0) {
+        const sameCol = offscreenCells.length === 2 && Math.abs(offscreenCells[0].cx - offscreenCells[1].cx) < cellSize * 0.4;
+        offscreenCells.forEach((oc, idx) => {
+          const gem = GEMS[oc.color];
+          if (!gem) return;
+          const otherCy = offscreenCells[1 - idx] ? offscreenCells[1 - idx].cy : 0;
+          const drawY = sameCol ? (oc.cy < otherCy ? 10 : 27) : 13;
+          boardCtx.save();
+          boardCtx.translate(oc.cx, drawY);
+          boardCtx.shadowColor = "rgba(0, 0, 0, 0.85)";
+          boardCtx.shadowBlur = 5;
+          boardCtx.fillStyle = gem.core;
+          boardCtx.strokeStyle = oc.isPivot ? "#ffffff" : "rgba(255,255,255,0.85)";
+          boardCtx.lineWidth = oc.isPivot ? 2.4 : 1.8;
+          boardCtx.beginPath();
+          if (oc.isPivot) {
+            boardCtx.moveTo(-10, -6.5);
+            boardCtx.lineTo(10, -6.5);
+            boardCtx.lineTo(0, 7);
+            boardCtx.closePath();
+          } else {
+            boardCtx.arc(0, 0, 7.2, 0, Math.PI * 2);
+          }
+          boardCtx.fill();
+          boardCtx.stroke();
+          boardCtx.restore();
+        });
       }
     }
 
